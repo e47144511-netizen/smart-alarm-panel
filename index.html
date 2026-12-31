@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پنل کنترل زنگ هوشمند</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#172033;background:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;padding:16px}main{max-width:980px;margin:auto}
+.card{background:#fff;border:1px solid #dbe4f0;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 4px 18px #0000000d}
+h1{font-size:26px;margin:8px 0}h2{font-size:20px}label{display:block;margin:10px 0 5px;font-weight:650}
+input,select,textarea,button{width:100%;padding:12px;border:1px solid #b9c6d8;border-radius:12px;font:inherit;background:#fff}
+textarea{min-height:110px;direction:ltr;text-align:left}button{cursor:pointer;background:#1769e0;color:#fff;border:0;font-weight:700;margin-top:10px}
+button.secondary{background:#eef3fa;color:#174a83}button.danger{background:#c62828}button.small{width:auto;padding:8px 12px;margin:4px}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:720px){.grid{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr 1fr}}
+.task{border:1px solid #dbe4f0;border-radius:14px;padding:12px;margin:10px 0}.meta{color:#5b6b82;font-size:14px;line-height:1.9}
+.badge{display:inline-block;background:#e8f1ff;color:#174a83;border-radius:999px;padding:2px 9px;margin:2px;font-size:13px}
+#status-message{white-space:pre-wrap;background:#fff8e1;border:1px solid #f2d492;border-radius:12px;padding:12px}
+[hidden]{display:none!important}.ltr{direction:ltr;text-align:left}.row{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>پنل کنترل زنگ هوشمند</h1>
+<p id="connection-status" aria-live="polite">در حال بررسی ورود…</p>
+<div id="status-message" role="status" aria-live="polite">آماده</div>
+
+<section id="login-section" class="card" aria-label="ورود">
+<h2>ورود</h2>
+<form id="login-form">
+<label for="login-email">ایمیل</label>
+<input id="login-email" name="email" type="email" autocomplete="username" required aria-label="ایمیل">
+<label for="login-password">رمز عبور</label>
+<input id="login-password" name="password" type="password" autocomplete="current-password" required aria-label="رمز عبور">
+<button id="login-button" type="submit" aria-label="ورود به پنل">ورود</button>
+</form>
+</section>
+
+<div id="app-section" hidden>
+<section class="card" aria-label="وضعیت سیستم">
+<h2>وضعیت سیستم</h2>
+<div class="grid">
+<div>آخرین همگام‌سازی اپ: <strong id="last-app-sync">—</strong></div>
+<div>آخرین بررسی ایجنت: <strong id="last-agent-check">—</strong></div>
+</div>
+<button id="logout-button" class="secondary" aria-label="خروج">خروج</button>
+</section>
+
+<section class="card" aria-label="فیلتر برنامه‌ها">
+<h2>برنامه‌های امروز و آینده</h2>
+<label for="status-filter">فیلتر وضعیت</label>
+<select id="status-filter" aria-label="فیلتر وضعیت">
+<option value="all">همه</option><option value="pending">در انتظار</option><option value="done">انجام‌شده</option>
+<option value="snoozed">اسنوزشده</option><option value="missed">از دست‌رفته</option><option value="cancelled">لغوشده</option>
+</select>
+<div id="task-list" aria-label="لیست برنامه‌ها"></div>
+</section>
+
+<section class="card" aria-label="فرم برنامه">
+<h2 id="form-title">افزودن برنامه</h2>
+<form id="task-form">
+<input id="task-id" type="hidden">
+<label for="task-title">عنوان</label><input id="task-title" required aria-label="عنوان برنامه">
+<label for="task-description">توضیح یا متن صوتی</label><textarea id="task-description" aria-label="توضیح یا متن صوتی"></textarea>
+<div class="grid">
+<div><label for="task-date">تاریخ</label><input id="task-date" type="date" required aria-label="تاریخ برنامه"></div>
+<div><label for="task-time">ساعت</label><input id="task-time" type="time" required aria-label="ساعت برنامه"></div>
+</div>
+<div class="grid grid3">
+<div><label for="task-repeat">تکرار</label><select id="task-repeat" aria-label="تکرار">
+<option value="none">بدون تکرار</option><option value="daily">روزانه</option><option value="weekdays">روزهای کاری</option><option value="weekly">هفتگی</option></select></div>
+<div><label for="task-alert-type">نوع هشدار</label><select id="task-alert-type" aria-label="نوع هشدار">
+<option value="notification">اعلان</option><option value="alarm">زنگ</option><option value="fake_call">تماس ساختگی</option></select></div>
+<div><label for="task-priority">اولویت</label><select id="task-priority" aria-label="اولویت">
+<option value="low">کم</option><option value="normal" selected>عادی</option><option value="high">زیاد</option></select></div>
+</div>
+<button id="save-task-button" type="submit" aria-label="ذخیره برنامه">ذخیره برنامه</button>
+<button id="reset-form-button" type="button" class="secondary" aria-label="پاک‌کردن فرم">فرم جدید</button>
+</form>
+</section>
+
+<section class="card" aria-label="کنترل سریع هوش مصنوعی">
+<h2>کنترل سریع هوش مصنوعی (JSON)</h2>
+<button id="export-json-button" aria-label="خروجی وضعیت فعلی">خروجی وضعیت فعلی (Export JSON)</button>
+<label for="json-output">خروجی JSON</label>
+<textarea id="json-output" readonly aria-label="خروجی JSON"></textarea>
+<label for="json-input">دستور JSON</label>
+<textarea id="json-input" aria-label="دستور JSON" placeholder='{"tasks":[{"title":"بیدار شو","scheduledAt":"2027-01-02T08:00:00+03:30","repeat":"none","alertType":"alarm","priority":"high","status":"pending"}],"deleteTaskIds":[]}'></textarea>
+<button id="apply-json-button" aria-label="اعمال دستور JSON">اعمال دستور (Import/Apply JSON)</button>
+</section>
+
+<section class="card" aria-label="تنظیمات">
+<h2>تنظیمات</h2>
+<form id="settings-form">
+<label><input id="setting-ai-auto-adjust" type="checkbox" style="width:auto"> تنظیم خودکار توسط هوش مصنوعی</label>
+<label for="setting-snooze">اسنوز پیش‌فرض (دقیقه)</label><input id="setting-snooze" type="number" min="1" max="120" value="10">
+<div class="grid">
+<div><label for="setting-quiet-start">شروع سکوت</label><input id="setting-quiet-start" type="time" value="23:00"></div>
+<div><label for="setting-quiet-end">پایان سکوت</label><input id="setting-quiet-end" type="time" value="07:00"></div>
+</div>
+<button id="save-settings-button" type="submit" aria-label="ذخیره تنظیمات">ذخیره تنظیمات</button>
+</form>
+</section>
+
+<section class="card" aria-label="گزارش‌ها">
+<h2>گزارش‌ها</h2>
+<div id="log-list" aria-label="لیست گزارش‌ها"></div>
+</section>
+</div>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

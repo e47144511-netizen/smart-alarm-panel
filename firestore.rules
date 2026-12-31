@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // فقط ایمیل مالک را اینجا وارد کنید؛ مثال: return request.auth.token.email == 'you@example.com';
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'REPLACE_WITH_OWNER_EMAIL';
+    }
+    match /tasks/{taskId} {
+      allow read, write: if isOwner();
+    }
+    match /logs/{logId} {
+      allow read, write: if isOwner();
+    }
+    match /settings/{settingId} {
+      allow read, write: if isOwner();
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
