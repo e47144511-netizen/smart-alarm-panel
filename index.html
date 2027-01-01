@@ -102,6 +102,41 @@ button.secondary{background:#eef3fa;color:#174a83}button.danger{background:#c628
 </form>
 </section>
 
+<section class="card" aria-label="چت با میوز">
+<h2>چت با میوز</h2>
+<div id="chat-list" aria-label="پیام‌های چت"></div>
+<form id="chat-form">
+<label for="chat-text">پاسخ میوز</label>
+<textarea id="chat-text" required aria-label="متن پاسخ میوز" style="direction:rtl;text-align:right"></textarea>
+<button id="send-chat-button" type="submit" aria-label="ارسال پاسخ میوز">ارسال پاسخ</button>
+</form>
+</section>
+
+<section class="card" aria-label="یادداشت‌ها">
+<h2>یادداشت‌ها</h2>
+<div id="note-list" aria-label="لیست یادداشت‌ها"></div>
+</section>
+
+<section class="card" aria-label="فرمان‌های اپ">
+<h2>فرمان‌های اپ</h2>
+<div id="command-list" aria-label="لیست فرمان‌ها"></div>
+<form id="command-form">
+<label for="command-type">نوع فرمان</label>
+<select id="command-type" aria-label="نوع فرمان">
+<option value="silent_on">سایلنت روشن</option><option value="silent_off">سایلنت خاموش</option>
+<option value="dnd_on">مزاحم نشوید روشن</option><option value="dnd_off">مزاحم نشوید خاموش</option>
+<option value="music_play">پخش آهنگ</option><option value="music_pause">توقف موقت آهنگ</option>
+<option value="music_stop">قطع آهنگ</option><option value="explore_limit">محدودیت اکسپلور</option>
+<option value="app_block">قفل برنامه</option><option value="reminder">یادآوری</option>
+<option value="tts_speak">خواندن با صدا</option><option value="brightness_set">تنظیم روشنایی</option>
+<option value="volume_set">تنظیم صدا</option>
+</select>
+<label for="command-params">پارامترها (JSON)</label>
+<textarea id="command-params" aria-label="پارامترهای فرمان" placeholder='{}'>{}</textarea>
+<button id="create-command-button" type="submit" aria-label="ساخت فرمان در انتظار">ساخت فرمان</button>
+</form>
+</section>
+
 <section class="card" aria-label="گزارش‌ها">
 <h2>گزارش‌ها</h2>
 <div id="log-list" aria-label="لیست گزارش‌ها"></div>

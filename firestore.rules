@@ -15,6 +15,18 @@ service cloud.firestore {
     match /settings/{settingId} {
       allow read, write: if isOwner();
     }
+    match /chatMessages/{messageId} {
+      allow read, write: if isOwner();
+    }
+    match /notes/{noteId} {
+      allow read, write: if isOwner();
+    }
+    match /customModes/{modeId} {
+      allow read, write: if isOwner();
+    }
+    match /commands/{commandId} {
+      allow read, write: if isOwner();
+    }
     match /{document=**} {
       allow read, write: if false;
     }

@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const statusBox = $("status-message");
 const say = msg => { statusBox.textContent = msg; };
 const configured = !firebaseConfig.apiKey.startsWith("REPLACE_");
-let auth, db, tasks = [], logs = [], settings = {}, unsubscribers = [];
+let auth, db, tasks = [], logs = [], settings = {}, chatMessages = [], notes = [], commands = [], unsubscribers = [];
 
 if (!configured) {
   $("connection-status").textContent = "پیکربندی Firebase هنوز وارد نشده است.";
@@ -43,6 +43,15 @@ function startListeners() {
   unsubscribers.push(onSnapshot(doc(db, "settings", "global"), snap => {
     settings = snap.exists() ? snap.data() : {}; renderSettings();
   }, err => say("خطای خواندن settings: " + err.message)));
+  unsubscribers.push(onSnapshot(query(collection(db, "chatMessages"), orderBy("createdAtMs", "desc"), limit(100)), snap => {
+    chatMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderChat();
+  }, err => say("خطای خواندن chatMessages: " + err.message)));
+  unsubscribers.push(onSnapshot(query(collection(db, "notes"), orderBy("createdAtMs", "desc"), limit(100)), snap => {
+    notes = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderNotes();
+  }, err => say("خطای خواندن notes: " + err.message)));
+  unsubscribers.push(onSnapshot(query(collection(db, "commands"), orderBy("createdAtMs", "desc"), limit(100)), snap => {
+    commands = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderCommands();
+  }, err => say("خطای خواندن commands: " + err.message)));
 }
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -135,7 +144,7 @@ function cleanTask(input, updatedBy = "ai") {
   return out;
 }
 $("export-json-button").addEventListener("click", () => {
-  $("json-output").value = JSON.stringify({ exportedAt: new Date().toISOString(), tasks, settings, logs: logs.slice(0,50) }, null, 2);
+  $("json-output").value = JSON.stringify({ exportedAt: new Date().toISOString(), tasks, settings, chatMessages: chatMessages.slice(0,50), notes: notes.slice(0,50), commands: commands.slice(0,50), logs: logs.slice(0,50) }, null, 2);
   say("خروجی JSON آماده شد.");
 });
 $("apply-json-button").addEventListener("click", async () => {
@@ -177,3 +186,33 @@ $("settings-form").addEventListener("submit", async e => {
 function renderLogs() {
   $("log-list").innerHTML = logs.length ? logs.map(l => `<div class="task"><strong>${esc(l.event)}</strong><div class="meta">${esc(fmt(l.timestamp))} — task: ${esc(l.taskId || "")}<br>${esc(l.note || "")}</div></div>`).join("") : "<p>گزارشی نیست.</p>";
 }
+
+function renderChat() {
+  const shown = [...chatMessages].reverse();
+  $("chat-list").innerHTML = shown.length ? shown.map(m => `<div class="task"><strong>${m.sender === "ai" ? "میوز" : "عرفان"}</strong><div>${esc(m.text || "")}</div><div class="meta">${esc(fmt(m.createdAt || m.createdAtMs))} <span class="badge">${esc(m.status || "")}</span><span class="badge">${esc(m.kind || "text")}</span><span class="badge">id: ${esc(m.id)}</span></div></div>`).join("") : "<p>پیامی نیست.</p>";
+}
+$("chat-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = $("chat-text").value.trim(); if (!text) return;
+  try {
+    const ref = doc(collection(db, "chatMessages"));
+    await setDoc(ref, { id: ref.id, sender: "ai", text, kind: "text", status: "sent", createdAt: serverTimestamp(), createdAtMs: Date.now(), replyToId: null, source: "panel" });
+    $("chat-text").value = ""; say("پاسخ میوز ارسال شد.");
+  } catch (err) { say("خطا در ارسال پاسخ: " + err.message); }
+});
+function renderNotes() {
+  $("note-list").innerHTML = notes.length ? notes.map(n => `<div class="task"><strong>${esc(n.title || "یادداشت")}</strong><div>${esc(n.text || "")}</div><div class="meta">${esc(fmt(n.createdAt || n.createdAtMs))}<br><span class="badge">${esc(n.category || "other")}</span><span class="badge">${esc(n.source || "")}</span><span class="badge">id: ${esc(n.id)}</span>${n.contextNote ? `<br>توضیح: ${esc(n.contextNote)}` : ""}</div></div>`).join("") : "<p>یادداشتی نیست.</p>";
+}
+function renderCommands() {
+  $("command-list").innerHTML = commands.length ? commands.map(c => `<div class="task"><strong>${esc(c.type)}</strong><div class="meta">${esc(fmt(c.createdAtMs))}<br><span class="badge">${esc(c.status)}</span><span class="badge">${esc(c.createdBy || "")}</span><span class="badge">id: ${esc(c.id)}</span><br>${esc(JSON.stringify(c.params || {}))}${c.resultText ? `<br>نتیجه: ${esc(c.resultText)}` : ""}${c.errorText ? `<br>خطا: ${esc(c.errorText)}` : ""}</div></div>`).join("") : "<p>فرمانی نیست.</p>";
+}
+$("command-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  try {
+    const params = JSON.parse($("command-params").value || "{}");
+    if (!params || Array.isArray(params) || typeof params !== "object") throw new Error("پارامترها باید آبجکت JSON باشند.");
+    const ref = doc(collection(db, "commands"));
+    await setDoc(ref, { id: ref.id, type: $("command-type").value, params, status: "pending", createdBy: "ai", createdAtMs: Date.now(), startedAtMs: null, finishedAtMs: null, resultText: "", errorText: "" });
+    say("فرمان در انتظار ساخته شد.");
+  } catch (err) { say("خطا در ساخت فرمان: " + err.message); }
+});
