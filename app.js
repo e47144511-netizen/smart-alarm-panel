@@ -79,14 +79,14 @@ $("task-list").addEventListener("click", async e => {
     if (btn.dataset.action === "edit") return fillForm(task);
     if (btn.dataset.action === "delete") { await deleteDoc(doc(db, "tasks", id)); return say("برنامه حذف شد."); }
     const patch = { updatedBy: "user", updatedAt: new Date().toISOString() };
-    if (btn.dataset.action === "done") patch.status = "done";
+    if (btn.dataset.action === "done") patch.status = "completed";
     if (btn.dataset.action === "cancel") patch.status = "cancelled";
     if (btn.dataset.action === "snooze") {
       patch.status = "snoozed";
       patch.scheduledAt = new Date(Date.now() + Number(settings.defaultSnoozeMinutes || 10) * 60000).toISOString();
     }
     await updateDoc(doc(db, "tasks", id), patch);
-    await addDoc(collection(db, "logs"), { taskId: id, event: patch.status === "done" ? "done" : patch.status === "snoozed" ? "snoozed" : "dismissed", note: "panel", timestamp: new Date().toISOString() });
+    await addDoc(collection(db, "logs"), { taskId: id, event: patch.status === "completed" ? "done" : patch.status === "snoozed" ? "snoozed" : "dismissed", note: "panel", timestamp: new Date().toISOString() });
     say("برنامه به‌روز شد.");
   } catch (err) { say("خطا: " + err.message); }
 });
@@ -120,7 +120,7 @@ $("task-form").addEventListener("submit", async e => {
 function cleanTask(input, updatedBy = "ai") {
   const allowed = {
     repeat: ["none","daily","weekdays","weekly"], alertType: ["notification","alarm","fake_call"],
-    priority: ["low","normal","high"], status: ["pending","done","snoozed","missed","cancelled"]
+    priority: ["low","normal","high"], status: ["pending","ringing","snoozed","completed","done","dismissed","missed","cancelled"]
   };
   if (!input.title || !input.scheduledAt || isNaN(new Date(input.scheduledAt))) throw new Error("هر تسک title و scheduledAt معتبر لازم دارد.");
   const out = {

@@ -4,7 +4,7 @@ service cloud.firestore {
     // فقط ایمیل مالک را اینجا وارد کنید؛ مثال: return request.auth.token.email == 'you@example.com';
     function isOwner() {
       return request.auth != null
-        && request.auth.token.email == 'REPLACE_WITH_OWNER_EMAIL';
+        && request.auth.token.email == 'e47144511@gmail.com';
     }
     match /tasks/{taskId} {
       allow read, write: if isOwner();
